@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toko Mekar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff7a5c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* ================= WARNA (ubah di sini untuk ganti tema) ================= */
+  :root {
+    --bg: #f3f4f9; --card: #ffffff; --text: #1d2130; --sub: #6b7185; --line: #eceef4; --soft: #f5f6fb; --input: #f5f6fb;
+    --brand1: #ff9a56; --brand2: #ff5f7e; --brand: #ff7a5c;
+    --green: #1fae7a; --green-soft: #e3f7ef; --red: #ef4b5a; --red-soft: #fde8ea;
+    --blue: #4d7cfe; --amber: #f2a20c; --amber-soft: #fff4dc; --purple: #8b5cf6;
+    --shadow: 0 6px 24px rgba(30, 35, 60, .07);
+  }
+  body.dark {
+    --bg: #111318; --card: #1b1e25; --text: #eceef3; --sub: #9aa0ae; --line: #2a2e37; --soft: #232731; --input: #232731;
+    --green-soft: #143a2c; --red-soft: #3d1c21; --amber-soft: #3a2e12; --shadow: 0 6px 24px rgba(0, 0, 0, .35);
+  }
+
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Inter", system-ui, Arial, sans-serif; background: var(--bg); margin: 0; color: var(--text);
+         transition: background .2s, color .2s; -webkit-font-smoothing: antialiased; }
+  body.dark { color-scheme: dark; }
+
+  /* ---------- Header ---------- */
+  header { max-width: 1100px; margin: 0 auto; padding: 20px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 24px;
+          background: linear-gradient(135deg, var(--brand1), var(--brand2)); box-shadow: 0 6px 16px rgba(255, 95, 126, .35); }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
+  #hari-ini { font-size: 13px; color: var(--sub); }
+  #btn-tema { background: var(--card); color: var(--text); box-shadow: var(--shadow); border-radius: 999px; padding: 9px 16px; font-weight: 600; }
+
+  /* ---------- Navigasi (komputer: tab pil di atas) ---------- */
+  nav { max-width: 1100px; margin: 8px auto 0; padding: 6px; display: flex; gap: 4px; background: var(--card); border-radius: 18px;
+        box-shadow: var(--shadow); position: sticky; top: 8px; z-index: 5; width: calc(100% - 32px); overflow-x: auto; }
+  nav button { flex: 1; background: transparent; color: var(--sub); display: flex; align-items: center; justify-content: center; gap: 8px;
+               padding: 10px 12px; border-radius: 13px; font-weight: 600; white-space: nowrap; box-shadow: none; }
+  nav button svg { width: 19px; height: 19px; flex: none; }
+  nav button:hover { background: var(--soft); color: var(--text); }
+  nav button.active { background: linear-gradient(135deg, var(--brand1), var(--brand2)); color: #fff; box-shadow: 0 6px 14px rgba(255, 95, 126, .3); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .tab { display: none; } .tab.active { display: block; animation: muncul .25s ease; }
+  @keyframes muncul { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Kartu ---------- */
+  .card { background: var(--card); border-radius: 22px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 14px; font-size: 17px; display: flex; align-items: center; gap: 10px; letter-spacing: -.2px; }
+  .card h2 .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; background: var(--soft); }
+  .card h3 { font-size: 13px; margin: 22px 0 8px; color: var(--sub); text-transform: uppercase; letter-spacing: .6px; }
+
+  /* ---------- Kartu ringkasan (hero) ---------- */
+  .hero { background: linear-gradient(135deg, var(--brand1), var(--brand2)); color: #fff; border-radius: 26px; padding: 22px;
+          margin-bottom: 16px; box-shadow: 0 12px 30px rgba(255, 95, 126, .3); display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+  .hero small { opacity: .9; font-size: 13px; }
+  .hero .big { font-size: 34px; font-weight: 800; letter-spacing: -1px; margin: 4px 0 12px; }
+  .hero .mini { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero .mini div { background: rgba(255, 255, 255, .18); border-radius: 14px; padding: 8px 12px; font-size: 12px; }
+  .hero .mini b { display: block; font-size: 15px; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 110px; position: relative; z-index: 1; }
+  .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; font-size: 11px; }
+  .bars .bar { width: 100%; max-width: 26px; border-radius: 8px; background: rgba(255, 255, 255, .45); min-height: 4px; }
+  .bars .col.today .bar { background: #fff; }
+  .bars .bar.neg { background: rgba(80, 0, 20, .35); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .stat { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; }
+  .stat .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .stat small { color: var(--sub); font-size: 12px; display: block; }
+  .stat b { font-size: 18px; }
+
+  /* ---------- Kotak angka berwarna ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .box { border-radius: 18px; padding: 16px; color: #fff; background: linear-gradient(135deg, #2bc48f, #17a06f); }
+  .box.b2 { background: linear-gradient(135deg, #6b93ff, #4568f0); } .box.b2.minus { background: linear-gradient(135deg, #ff6b7a, #e23d50); }
+  .box.b4 { background: linear-gradient(135deg, #ffc24b, #f29a0c); } .box.b5 { background: linear-gradient(135deg, #a07cff, #7a4ff0); }
+  .box.b3 { background: linear-gradient(135deg, #ff6b7a, #e23d50); }
+  .box small { display: block; opacity: .92; font-size: 12px; } .box strong { font-size: 22px; letter-spacing: -.4px; }
+
+  /* ---------- Form ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 12.5px; margin-bottom: 6px; color: var(--sub); font-weight: 600; }
+  input, select { width: 100%; padding: 11px 12px; border: 1.5px solid transparent; border-radius: 12px; font-size: 14px;
+                  background: var(--input); color: var(--text); outline: none; transition: border .15s, background .15s; font-family: inherit; }
+  input:focus, select:focus { border-color: var(--brand); background: var(--card); }
+  input[type=checkbox] { width: auto; }
+
+  /* ---------- Tombol ---------- */
+  button { padding: 10px 18px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit;
+           background: linear-gradient(135deg, var(--brand1), var(--brand2)); color: #fff; transition: transform .1s, filter .15s; }
+  button:hover { filter: brightness(1.05); } button:active { transform: scale(.97); }
+  button.gray { background: var(--soft); color: var(--text); }
+  button.red { background: var(--red-soft); color: var(--red); }
+  button.green { background: var(--green-soft); color: var(--green); }
+  button.small { padding: 6px 11px; font-size: 12px; margin: 2px; border-radius: 9px; }
+  .actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* ---------- Tabel ---------- */
+  .table-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--sub); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; }
+  tbody tr:hover td { background: var(--soft); }
+  .num { text-align: right; }
+  tr.total td { font-weight: 700; background: var(--soft); border-bottom: 0; }
+  tr.total td:first-child { border-radius: 12px 0 0 12px; } tr.total td:last-child { border-radius: 0 12px 12px 0; }
+  .red-t { color: var(--red); font-weight: 700; } .green-t { color: var(--green); font-weight: 700; }
+  .muted { color: var(--sub); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.wait { background: var(--amber-soft); color: var(--amber); } .badge.done { background: var(--green-soft); color: var(--green); }
+  .empty { color: var(--sub); text-align: center; padding: 22px; }
+
+  /* ---------- Lain-lain ---------- */
+  .warn { background: var(--red-soft); color: var(--red); border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 14px; line-height: 1.5; }
+  .ok { background: var(--green-soft); color: var(--green); border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 14px; line-height: 1.5; }
+  .note { font-size: 12.5px; color: var(--sub); margin-top: 10px; line-height: 1.5; }
+  .harga-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; background: var(--soft); padding: 8px 8px 8px 14px; border-radius: 14px; max-width: 420px; }
+  .harga-row span { flex: 1; font-weight: 700; }
+  .harga-row input { max-width: 120px; background: var(--card); }
+  .daynav { display: flex; gap: 6px; align-items: end; }
+  .daynav button { padding: 11px 14px; }
+  dialog { border: 0; border-radius: 26px; padding: 24px; max-width: 460px; width: 92%; box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+           background: var(--card); color: var(--text); }
+  dialog::backdrop { background: rgba(15, 18, 30, .45); backdrop-filter: blur(3px); }
+  dialog h3 { margin-top: 0; font-size: 19px; }
+  .calc { background: var(--soft); border-radius: 16px; padding: 12px 14px; margin-top: 14px; font-size: 14px; line-height: 1.7; }
+  #dlg-err { color: var(--red) !important; }
+  .head-kanan { display: flex; gap: 8px; align-items: center; }
+  .sync-pill { background: var(--card); color: var(--sub); box-shadow: var(--shadow); border-radius: 999px; padding: 9px 14px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .sync-pill.ok-s { color: var(--green); } .sync-pill.warn-s { color: var(--amber); } .sync-pill.err-s { color: var(--red); }
+  .langkah { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.7; color: var(--sub); }
+
+  /* ---------- Layar HP: navigasi pindah ke bawah ---------- */
+  @media (max-width: 720px) {
+    header { padding: 16px 16px 4px; }
+    .head-kanan { flex-direction: column; align-items: flex-end; gap: 6px; }
+    .sync-pill { padding: 6px 10px; font-size: 11px; }
+    header { flex-wrap: nowrap; }
+    header h1 { font-size: 20px; }
+    #btn-tema { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { flex-direction: column; align-items: flex-start; padding: 12px; gap: 8px; border-radius: 18px; }
+    .stat .ic { width: 34px; height: 34px; font-size: 16px; border-radius: 11px; }
+    .stat small { font-size: 10.5px; } .stat b { font-size: 13.5px; }
+    nav { position: fixed; bottom: 10px; top: auto; left: 10px; right: 10px; width: auto; margin: 0; border-radius: 22px; padding: 6px;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+    nav button { flex-direction: column; gap: 3px; font-size: 10.5px; padding: 8px 4px; }
+    nav button .lbl-long { display: none; }
+    main { padding: 12px 12px 100px; }
+    .hero { grid-template-columns: 1fr; padding: 20px; }
+    .hero .big { font-size: 30px; }
+    .card { padding: 16px; border-radius: 20px; }
+  }
+  @media (min-width: 721px) { nav button .lbl-short { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">🌸</div>
+    <div><h1>Toko Mekar</h1><span id="hari-ini"></span></div>
+  </div>
+  <div class="head-kanan">
+    <button type="button" id="sync-status" class="sync-pill">⚪ Belum sinkron</button>
+    <button type="button" id="btn-tema">🌙 Mode gelap</button>
+  </div>
+</header>
+<nav>
+  <button data-tab="home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button>
+  <button data-tab="titipan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span class="lbl-long">Titipan Harian</span><span class="lbl-short">Titipan</span></button>
+  <button data-tab="bayar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span class="lbl-long">Pembayaran</span><span class="lbl-short">Bayar</span></button>
+  <button data-tab="keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="lbl-long">Pengeluaran</span><span class="lbl-short">Keluar</span></button>
+  <button data-tab="master"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg><span class="lbl-long">Penitip &amp; Harga</span><span class="lbl-short">Penitip</span></button>
+</nav>
+<main>
+
+<!-- ================= BERANDA ================= -->
+<div id="tab-home" class="tab active">
+  <section class="hero">
+    <div style="position:relative;z-index:1">
+      <small>Untung bersih hari ini</small>
+      <div class="big" id="h-untung">Rp0</div>
+      <div class="mini">
+        <div>Kue terjual<b id="h-terjual">0 biji</b></div>
+        <div>Untung kotor<b id="h-kotor">Rp0</b></div>
+        <div>Pengeluaran<b id="h-keluar">Rp0</b></div>
+      </div>
+    </div>
+    <div>
+      <small>Untung bersih 7 hari terakhir</small>
+      <div class="bars" id="h-bars" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="ic" style="background:var(--red-soft)">🧾</div><div><small>Total utang ke penitip</small><b id="s-utang">Rp0</b></div></div>
+    <div class="stat"><div class="ic" style="background:var(--green-soft)">💵</div><div><small>Uang jualan di tangan</small><b id="s-kas">Rp0</b></div></div>
+    <div class="stat"><div class="ic" style="background:var(--amber-soft)">🧁</div><div><small>Kue dititip hari ini</small><b id="s-titip">0 biji</b></div></div>
+  </div>
+
+  <section class="card">
+    <h2><span class="ic">🧾</span>Utang ke Penitip</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Penitip</th><th class="num">Terjual (biji)</th><th class="num">Hak penitip</th><th class="num">Sudah dibayar</th><th class="num">Sisa utang</th><th></th></tr></thead>
+      <tbody id="tb-utang"></tbody>
+    </table></div>
+    <p class="note">Hak penitip = jumlah terjual × harga setor. Hanya titipan yang hasilnya sudah diisi yang dihitung. Sisa utang = hak penitip − yang sudah dibayar.</p>
+    <div id="kas-info"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic">📈</span>Untung Anda</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label for="u-month">Bulan (kosongkan = semua waktu)</label><input type="month" id="u-month"></div>
+    </div>
+    <div class="cards">
+      <div class="box"><small>Untung kotor (dari kue)</small><strong id="u-total">Rp0</strong></div>
+      <div class="box b4"><small>Pengeluaran</small><strong id="u-keluar">Rp0</strong></div>
+      <div class="box b2" id="u-bersih-box"><small>Untung bersih</small><strong id="u-bersih">Rp0</strong></div>
+      <div class="box b5"><small>Kue terjual / tertinggal</small><strong id="u-sold">0</strong></div>
+    </div>
+    <h3>Per hari</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tanggal</th><th class="num">Dititip</th><th class="num">Terjual</th><th class="num">Tertinggal</th><th class="num">Untung kotor</th><th class="num">Pengeluaran</th><th class="num">Untung bersih</th></tr></thead>
+      <tbody id="tb-hari"></tbody>
+    </table></div>
+    <h3>Per penitip</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Penitip</th><th class="num">Dititip</th><th class="num">Terjual</th><th class="num">Tertinggal</th><th class="num">Untung</th></tr></thead>
+      <tbody id="tb-untung-penitip"></tbody>
+    </table></div>
+    <h3>Per bulan (semua waktu)</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Bulan</th><th class="num">Dititip</th><th class="num">Terjual</th><th class="num">Tertinggal</th><th class="num">Untung kotor</th><th class="num">Pengeluaran</th><th class="num">Untung bersih</th></tr></thead>
+      <tbody id="tb-bulan"></tbody>
+    </table></div>
+    <p class="note">Untung = terjual × (harga jual − harga setor), dicatat pada tanggal titipan. Kue tertinggal yang dijual lagi besok dihitung di tanggal besoknya, jadi tidak dobel. "Dititip" hanya menghitung kue baru, bukan kue simpanan kemarin. Untung bersih = untung kotor − pengeluaran.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic">💾</span>Backup Data</h2>
+    <div class="actions">
+      <button type="button" id="btn-json">Simpan Backup (JSON)</button>
+      <button type="button" id="btn-csv">Ekspor Titipan ke Excel (CSV)</button>
+      <button type="button" class="gray" id="btn-import">Pulihkan dari Backup</button>
+      <input type="file" id="file-import" accept=".json" style="display:none">
+    </div>
+    <p class="note">Data tersimpan di browser komputer ini saja. Kalau data browser dibersihkan atau ganti komputer, data hilang. Lakukan backup JSON secara rutin (misalnya seminggu sekali) dan simpan di flashdisk atau Google Drive. <span id="last-backup"></span></p>
+  </section>
+</div>
+
+<!-- ================= TITIPAN HARIAN ================= -->
+<div id="tab-titipan" class="tab">
+  <section class="card">
+    <h2><span class="ic">📥</span>Titipan Masuk</h2>
+    <form id="t-form">
+      <div class="grid">
+        <div><label for="t-tanggal">Tanggal</label><input type="date" id="t-tanggal" required></div>
+        <div><label for="t-penitip">Penitip</label><select id="t-penitip" required></select></div>
+      </div>
+      <h3 style="font-size:14px;margin:14px 0 8px">Jumlah dititip per harga (biji) — kosongkan yang tidak ada</h3>
+      <div id="t-harga-list"></div>
+      <div class="actions"><button type="submit">Simpan Titipan</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic">📋</span>Daftar Titipan per Hari</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div class="daynav">
+        <button type="button" class="gray" id="d-prev" title="Hari sebelumnya">◀</button>
+        <div style="flex:1"><label for="d-tanggal">Tanggal</label><input type="date" id="d-tanggal"></div>
+        <button type="button" class="gray" id="d-next" title="Hari berikutnya">▶</button>
+      </div>
+      <div><label for="d-penitip">Penitip</label><select id="d-penitip"></select></div>
+      <div style="align-self:end"><button type="button" class="gray" id="d-today">Hari ini</button></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Penitip</th><th>Harga (setor/jual)</th><th class="num">Titip</th><th class="num">Terjual</th><th class="num">Tertinggal</th><th class="num">Hak penitip</th><th class="num">Untung</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="tb-titipan"></tbody>
+    </table></div>
+    <p class="note">Cara pakai: saat penitip datang mengambil atau di akhir hari, hitung kue yang tertinggal (belum laku) lalu klik tombol hijau <b>Isi Terjual</b>. Isi jumlah terjual <i>atau</i> jumlah tertinggal, yang satunya terisi otomatis. Kalau sebagian kue tertinggal mau dijual lagi besok, isi jumlahnya, maka kue itu otomatis masuk ke titipan hari berikutnya.<br>Kalau penitip datang lagi menambah kue di hari yang sama, cukup isi lagi form <b>Titipan Masuk</b>. Jumlahnya otomatis ditambahkan ke baris yang sudah ada. Kalau salah hitung atau salah tulis, klik <b>Ubah jumlah</b> dan isi jumlah yang benar.</p>
+  </section>
+</div>
+
+<!-- ================= PEMBAYARAN ================= -->
+<div id="tab-bayar" class="tab">
+  <section class="card">
+    <h2><span class="ic">💸</span>Catat Pembayaran ke Penitip</h2>
+    <form id="b-form">
+      <div class="grid">
+        <div><label for="b-tanggal">Tanggal</label><input type="date" id="b-tanggal" required></div>
+        <div><label for="b-penitip">Penitip</label><select id="b-penitip" required></select></div>
+        <div><label for="b-jumlah">Jumlah dibayar (Rp)</label><input type="number" id="b-jumlah" min="1" step="1" required></div>
+        <div><label for="b-catatan">Catatan</label><input type="text" id="b-catatan" maxlength="100" placeholder="opsional"></div>
+      </div>
+      <p class="note" id="b-info"></p>
+      <div class="actions">
+        <button type="submit">Simpan Pembayaran</button>
+        <button type="button" class="green" id="b-lunas">Isi sesuai sisa utang</button>
+      </div>
+    </form>
+  </section>
+  <section class="card">
+    <h2><span class="ic">🕘</span>Riwayat Pembayaran</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label for="bf-penitip">Penitip</label><select id="bf-penitip"></select></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tanggal</th><th>Penitip</th><th class="num">Jumlah</th><th>Catatan</th><th>Aksi</th></tr></thead>
+      <tbody id="tb-bayar"></tbody>
+    </table></div>
+    <p class="note">Kalau salah catat, hapus lalu catat ulang.</p>
+  </section>
+</div>
+
+<!-- ================= PENGELUARAN ================= -->
+<div id="tab-keluar" class="tab">
+  <section class="card">
+    <h2><span class="ic">🛒</span>Catat Pengeluaran</h2>
+    <form id="k-form">
+      <div class="grid">
+        <div><label for="k-tanggal">Tanggal</label><input type="date" id="k-tanggal" required></div>
+        <div><label for="k-kategori">Untuk apa</label><select id="k-kategori"></select></div>
+        <div><label for="k-jumlah">Jumlah (Rp)</label><input type="number" id="k-jumlah" min="1" step="1" required></div>
+        <div><label for="k-catatan">Catatan</label><input type="text" id="k-catatan" maxlength="100" placeholder="opsional, misal: tepung 2 kg"></div>
+      </div>
+      <div class="actions"><button type="submit">Simpan Pengeluaran</button></div>
+    </form>
+    <p class="note">Catat setiap kali Anda memakai uang hasil jualan, walaupun kecil. Untuk kue jualan yang Anda makan sendiri, isi dengan harga jualnya (misal Rp1.250), karena uangnya tidak masuk ke laci.</p>
+  </section>
+  <section class="card">
+    <h2><span class="ic">📒</span>Daftar Pengeluaran</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label for="kf-bulan">Bulan (kosongkan = semua)</label><input type="month" id="kf-bulan"></div>
+      <div><label for="kf-kategori">Untuk apa</label><select id="kf-kategori"></select></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tanggal</th><th>Untuk apa</th><th>Catatan</th><th class="num">Jumlah</th><th>Aksi</th></tr></thead>
+      <tbody id="tb-keluar"></tbody>
+    </table></div>
+    <h3>Total per jenis</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Untuk apa</th><th class="num">Total</th></tr></thead>
+      <tbody id="tb-keluar-kat"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<!-- ================= PENITIP & HARGA ================= -->
+<div id="tab-master" class="tab">
+  <section class="card">
+    <h2><span class="ic">👩‍🍳</span>Penitip</h2>
+    <form id="p-form" class="grid">
+      <div><label for="p-nama">Nama</label><input type="text" id="p-nama" maxlength="50" required></div>
+      <div><label for="p-hp">No. HP (opsional)</label><input type="text" id="p-hp" maxlength="20"></div>
+      <div style="align-self:end"><button type="submit">Tambah Penitip</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>Nama</th><th>No. HP</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody id="tb-penitip"></tbody>
+    </table></div>
+    <p class="note">Penitip yang belum punya catatan bisa dihapus langsung. Penitip yang sudah punya catatan hanya bisa diarsipkan (disembunyikan dari pilihan) supaya riwayat utang dan untung tidak rusak.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="ic">🏷️</span>Daftar Harga (setor / jual)</h2>
+    <form id="h-form" class="grid">
+      <div><label for="h-setor">Harga setor ke penitip (Rp)</label><input type="number" id="h-setor" min="1" step="1" required placeholder="contoh: 1000"></div>
+      <div><label for="h-jual">Harga jual ke pembeli (Rp)</label><input type="number" id="h-jual" min="1" step="1" required placeholder="contoh: 1250"></div>
+      <div style="align-self:end"><button type="submit">Tambah Harga</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th class="num">Setor</th><th class="num">Jual</th><th class="num">Untung per biji</th><th>Aksi</th></tr></thead>
+      <tbody id="tb-harga"></tbody>
+    </table></div>
+    <p class="note">Menghapus harga tidak mengubah titipan lama, karena setiap titipan menyimpan harganya sendiri.</p>
+  </section>
+  <section class="card" id="kartu-sinkron">
+    <h2><span class="ic">☁️</span>Sinkron HP &amp; Komputer (Google Sheets)</h2>
+    <p class="note" id="sy-info" style="margin-top:0"></p>
+    <form id="sy-form">
+      <div class="grid">
+        <div style="grid-column: 1 / -1"><label for="sy-url">Link Web App dari Apps Script</label>
+          <input type="url" id="sy-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+        <div><label for="sy-kode">Kode rahasia (sama dengan di Apps Script)</label>
+          <input type="password" id="sy-kode" autocomplete="off" placeholder="minimal 8 karakter"></div>
+      </div>
+      <div class="actions">
+        <button type="submit">Simpan &amp; Sinkron</button>
+        <button type="button" class="gray" id="sy-sekarang">Sinkron sekarang</button>
+        <button type="button" class="red" id="sy-putus">Putuskan</button>
+      </div>
+    </form>
+    <p class="note">Bisa dipakai tanpa internet. Catatan disimpan dulu di perangkat ini, lalu terkirim sendiri saat ada internet. Kalau perangkat ini masih kosong, semua data diambil dari Google Sheets. Jangan bagikan link dan kode rahasia ke orang lain.</p>
+  </section>
+</div>
+</main>
+
+<!-- Dialog isi hasil -->
+<dialog id="dlg">
+  <form id="dlg-form" method="dialog">
+    <h3>Isi Hasil Penjualan</h3>
+    <p id="dlg-info" style="margin-top:0"></p>
+    <div class="grid">
+      <div><label for="dlg-terjual"><b>Terjual</b> (biji)</label><input type="number" id="dlg-terjual" min="0" step="1" value="0"></div>
+      <div><label for="dlg-sisa"><b>Tertinggal</b> / belum laku (biji)</label><input type="number" id="dlg-sisa" min="0" step="1" value="0"></div>
+    </div>
+    <p class="note" style="margin-top:6px">Cukup isi salah satu. Kotak yang lain terisi otomatis (terjual + tertinggal = jumlah titip).</p>
+    <div class="grid" style="margin-top:10px">
+      <div><label for="dlg-besok">Dari yang tertinggal, berapa yang dijual lagi besok? (biji, isi 0 kalau tidak ada)</label><input type="number" id="dlg-besok" min="0" step="1" value="0"></div>
+    </div>
+    <div class="calc" id="dlg-calc"></div>
+    <p class="note" id="dlg-err" style="color:#c9302c"></p>
+    <div class="actions">
+      <button type="button" id="dlg-ok">Simpan Hasil</button>
+      <button type="button" class="gray" id="dlg-cancel">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ================= DATA =================
+const KEY = "titip_jual_kue_v2";
+let db = load();
+
+function emptyDb() { return { penitip: [], harga: [], titipan: [], bayar: [], pengeluaran: [], lastBackup: null }; }
+// Jenis pengeluaran (boleh diubah/ditambah di sini)
+const KATEGORI_KELUAR = ["Bahan kue", "Belanja dapur", "Makan kue jualan", "Bayar paket", "Lainnya"];
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.penitip)) return Object.assign(emptyDb(), d);
+  } catch (e) {}
+  const d = emptyDb();
+  // Contoh harga awal sesuai cerita Anda (bisa dihapus)
+  d.harga.push({ id: "h1000-1250", setor: 1000, jual: 1250 }, { id: "h4000-5000", setor: 4000, jual: 5000 });
+  return d;
+}
+// Simpan ke perangkat ini, lalu tandai yang berubah untuk dikirim ke Google Sheets
+function save() {
+  catatPerubahan();
+  simpanLokal(); simpanSync();
+  jadwalSinkron();
+}
+function simpanLokal() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { alert("Gagal menyimpan data. Coba buka file ini lewat Chrome atau Edge."); }
+}
+
+// ================= ALAT BANTU =================
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+const $ = id => document.getElementById(id);
+const rp = n => (n < 0 ? "−Rp" : "Rp") + Math.abs(Math.round(n)).toLocaleString("id-ID");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function todayStr() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+// Ubah waktu (ISO) ke tanggal lokal "YYYY-MM-DD"
+function tglLokal(iso) { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function addDays(s, n) { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function fmtTgl(s) { const d = new Date(s + "T00:00:00Z"); return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
+function fmtBulan(s) { const [y, m] = s.split("-"); return `${BULAN[+m - 1]} ${y}`; }
+const hargaLabel = (setor, jual) => `${rp(setor)} / ${rp(jual)}`;
+const namaPenitip = id => (db.penitip.find(p => p.id === id) || { nama: "(terhapus)" }).nama;
+function toInt(v) { const n = Number(v); return Number.isInteger(n) ? n : NaN; }
+
+// Hitungan satu titipan
+function hitung(t) {
+  const selesai = !!t.selesai;
+  const terjual = selesai ? t.jumlah - t.dibuang - t.disimpan : 0;
+  return { selesai, terjual, hak: terjual * t.setor, untung: terjual * (t.jual - t.setor) };
+}
+
+// Utang per penitip
+function utangPenitip(pid) {
+  let terjual = 0, hak = 0;
+  db.titipan.filter(t => t.penitipId === pid).forEach(t => { const h = hitung(t); terjual += h.terjual; hak += h.hak; });
+  const dibayar = db.bayar.filter(b => b.penitipId === pid).reduce((s, b) => s + b.jumlah, 0);
+  return { terjual, hak, dibayar, sisa: hak - dibayar };
+}
+
+// ================= NAVIGASI TAB =================
+document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b === btn));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + btn.dataset.tab));
+  renderAll();
+}));
+
+// ================= DROPDOWN =================
+function fillPenitipSelect(sel, { withAll = false, includeArsip = false } = {}) {
+  const cur = sel.value;
+  const list = db.penitip.filter(p => includeArsip || !p.arsip).sort((a, b) => a.nama.localeCompare(b.nama));
+  sel.innerHTML = (withAll ? `<option value="">Semua penitip</option>` : (list.length ? "" : `<option value="">— tambah penitip dulu —</option>`)) +
+    list.map(p => `<option value="${p.id}">${esc(p.nama)}${p.arsip ? " (arsip)" : ""}</option>`).join("");
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+const sortedHarga = () => [...db.harga].sort((a, b) => a.setor - b.setor || a.jual - b.jual);
+
+// ================= PENITIP =================
+$("p-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const nama = $("p-nama").value.trim(), hp = $("p-hp").value.trim();
+  if (!nama) return alert("Nama wajib diisi.");
+  if (db.penitip.some(p => p.nama.toLowerCase() === nama.toLowerCase())) return alert("Nama penitip sudah ada.");
+  db.penitip.push({ id: newId(), nama, hp, arsip: false });
+  save(); $("p-form").reset(); renderAll();
+});
+function renderPenitip() {
+  const list = [...db.penitip].sort((a, b) => a.arsip - b.arsip || a.nama.localeCompare(b.nama));
+  $("tb-penitip").innerHTML = list.length ? list.map(p => {
+    const dipakai = db.titipan.some(t => t.penitipId === p.id) || db.bayar.some(b => b.penitipId === p.id);
+    const aksi = dipakai
+      ? `<button class="small gray" onclick="arsipPenitip('${p.id}')">${p.arsip ? "Aktifkan lagi" : "Arsipkan"}</button>`
+      : `<button class="small red" onclick="hapusPenitip('${p.id}')">Hapus</button>`;
+    return `<tr><td>${esc(p.nama)}</td><td>${esc(p.hp) || "<span class='muted'>-</span>"}</td>
+      <td>${p.arsip ? "<span class='muted'>Arsip</span>" : "Aktif"}</td><td>${aksi}</td></tr>`;
+  }).join("") : `<tr><td colspan="4" class="empty">Belum ada penitip. Tambahkan di atas.</td></tr>`;
+}
+function hapusPenitip(id) {
+  if (!confirm(`Hapus penitip "${namaPenitip(id)}"?`)) return;
+  db.penitip = db.penitip.filter(p => p.id !== id); save(); renderAll();
+}
+function arsipPenitip(id) {
+  const p = db.penitip.find(x => x.id === id); if (!p) return;
+  if (!p.arsip && utangPenitip(id).sisa > 0 && !confirm(`${p.nama} masih punya sisa utang ${rp(utangPenitip(id).sisa)}. Tetap arsipkan?`)) return;
+  p.arsip = !p.arsip; save(); renderAll();
+}
+
+// ================= HARGA =================
+$("h-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const setor = toInt($("h-setor").value), jual = toInt($("h-jual").value);
+  if (!(setor > 0) || !(jual > 0)) return alert("Harga harus angka bulat lebih dari 0.");
+  if (jual < setor) return alert("Harga jual tidak boleh lebih kecil dari harga setor, nanti Anda rugi.");
+  if (db.harga.some(h => h.setor === setor && h.jual === jual)) return alert("Pasangan harga itu sudah ada.");
+  db.harga.push({ id: newId(), setor, jual }); save(); $("h-form").reset(); renderAll();
+});
+function renderHarga() {
+  const list = sortedHarga();
+  $("tb-harga").innerHTML = list.length ? list.map(h =>
+    `<tr><td class="num">${rp(h.setor)}</td><td class="num">${rp(h.jual)}</td><td class="num">${rp(h.jual - h.setor)}</td>
+     <td><button class="small red" onclick="hapusHarga('${h.id}')">Hapus</button></td></tr>`).join("")
+    : `<tr><td colspan="4" class="empty">Belum ada harga.</td></tr>`;
+}
+function hapusHarga(id) {
+  const h = db.harga.find(x => x.id === id);
+  if (!h || !confirm(`Hapus harga ${hargaLabel(h.setor, h.jual)}?`)) return;
+  db.harga = db.harga.filter(x => x.id !== id); save(); renderAll();
+}
+
+// ================= TITIPAN =================
+function renderHargaInputs() {
+  const list = sortedHarga();
+  const old = {}; document.querySelectorAll("#t-harga-list input").forEach(i => old[i.dataset.id] = i.value);
+  $("t-harga-list").innerHTML = list.length ? list.map(h =>
+    `<div class="harga-row"><span>${hargaLabel(h.setor, h.jual)}</span>
+     <input type="number" min="0" step="1" data-id="${h.id}" placeholder="0" value="${esc(old[h.id] || "")}"></div>`).join("")
+    : `<p class="muted">Belum ada harga. Tambahkan dulu di tab "Penitip &amp; Harga".</p>`;
+}
+$("t-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const tanggal = $("t-tanggal").value, pid = $("t-penitip").value;
+  if (!tanggal) return alert("Tanggal wajib diisi.");
+  if (!pid) return alert("Pilih penitip dulu. Kalau belum ada, tambahkan di tab \"Penitip & Harga\".");
+  const baru = [];
+  for (const inp of document.querySelectorAll("#t-harga-list input")) {
+    if (inp.value.trim() === "") continue;
+    const n = toInt(inp.value);
+    if (!(n >= 0)) return alert("Jumlah harus angka bulat, tidak boleh minus.");
+    if (n === 0) continue;
+    baru.push({ h: db.harga.find(x => x.id === inp.dataset.id), n });
+  }
+  if (!baru.length) return alert("Isi jumlah titipan minimal untuk satu harga.");
+  const jam = new Date().toTimeString().slice(0, 5);
+  baru.forEach(({ h, n }) => {
+    // Kalau penitip sudah titip harga yang sama di tanggal ini, jumlahnya ditambahkan ke baris itu
+    const ada = db.titipan.find(t => t.tanggal === tanggal && t.penitipId === pid && !t.asalId && t.setor === h.setor && t.jual === h.jual);
+    if (ada) { ada.jumlah += n; (ada.riwayat = ada.riwayat || [{ jam: "-", n: ada.jumlah - n }]).push({ jam, n }); }
+    else db.titipan.push({ id: newId(), tanggal, penitipId: pid, setor: h.setor, jual: h.jual, jumlah: n, riwayat: [{ jam, n }],
+                           selesai: false, dibuang: 0, disimpan: 0, asalId: null, lanjutanId: null });
+  });
+  save();
+  document.querySelectorAll("#t-harga-list input").forEach(i => i.value = "");
+  $("d-tanggal").value = tanggal; $("t-tanggal").value = todayStr(); renderAll();
+});
+
+function renderTitipan() {
+  const tgl = $("d-tanggal").value || todayStr(), pid = $("d-penitip").value;
+  const list = db.titipan.filter(t => t.tanggal === tgl && (!pid || t.penitipId === pid))
+    .sort((a, b) => namaPenitip(a.penitipId).localeCompare(namaPenitip(b.penitipId)) || a.setor - b.setor);
+  let T = { jumlah: 0, buang: 0, simpan: 0, terjual: 0, hak: 0, untung: 0 };
+  const rows = list.map(t => {
+    const h = hitung(t);
+    T.jumlah += t.jumlah; T.terjual += h.terjual; T.hak += h.hak; T.untung += h.untung;
+    if (h.selesai) { T.buang += t.dibuang; T.simpan += t.disimpan; }
+    const asal = t.asalId ? `<br><small class="muted">sisa kemarin</small>` : "";
+    const rw = (t.riwayat && t.riwayat.length > 1) ? `<br><small class="muted">riwayat: ${t.riwayat.map((x, i) => (i ? (x.n < 0 ? " − " : " + ") : "") + Math.abs(x.n) + (x.koreksi ? " koreksi" : "") + (x.jam !== "-" ? " (" + x.jam + ")" : "")).join("")}</small>` : "";
+    const editBtn = t.asalId ? "" : `<button class="small gray" onclick="editJumlah('${t.id}')">Ubah jumlah</button>`;
+    return `<tr><td>${esc(namaPenitip(t.penitipId))}${asal}</td><td>${hargaLabel(t.setor, t.jual)}</td>
+      <td class="num">${t.jumlah}${rw}</td>
+      <td class="num">${h.selesai ? h.terjual : "-"}</td><td class="num">${h.selesai ? t.dibuang + t.disimpan + (t.disimpan ? ` <small class='muted'>(${t.disimpan} dijual besok)</small>` : "") : "-"}</td>
+      <td class="num">${h.selesai ? rp(h.hak) : "-"}</td><td class="num green-t">${h.selesai ? rp(h.untung) : "-"}</td>
+      <td>${h.selesai ? '<span class="badge done">Sudah dihitung</span>' : '<span class="badge wait">Belum dihitung</span>'}</td>
+      <td><button class="small green" onclick="bukaHasil('${t.id}')">Isi Terjual</button> ${editBtn}
+          <button class="small red" onclick="hapusTitipan('${t.id}')">Hapus</button></td></tr>`;
+  });
+  if (rows.length) rows.push(`<tr class="total"><td colspan="2">Total ${fmtTgl(tgl)}</td><td class="num">${T.jumlah}</td>
+    <td class="num">${T.terjual}</td><td class="num">${T.buang + T.simpan}</td>
+    <td class="num">${rp(T.hak)}</td><td class="num">${rp(T.untung)}</td><td colspan="2"></td></tr>`);
+  $("tb-titipan").innerHTML = rows.join("") || `<tr><td colspan="9" class="empty">Tidak ada titipan pada ${fmtTgl(tgl)}.</td></tr>`;
+}
+
+function editJumlah(id) {
+  const t = db.titipan.find(x => x.id === id); if (!t) return;
+  const v = prompt(`${namaPenitip(t.penitipId)} (${hargaLabel(t.setor, t.jual)})\nJumlah sekarang: ${t.jumlah} biji.\n\nKetik jumlah titip yang BENAR (total semua kedatangan hari ini):`, t.jumlah);
+  if (v === null) return;
+  const n = toInt(v);
+  if (!(n > 0)) return alert("Jumlah harus angka bulat lebih dari 0. Kalau titipan ini memang tidak ada, pakai tombol Hapus.");
+  if (t.selesai && n < t.dibuang + t.disimpan) return alert(`Jumlah tidak boleh kurang dari kue tertinggal yang sudah dicatat (${t.dibuang + t.disimpan}). Ubah dulu lewat Isi Terjual.`);
+  if (n === t.jumlah) return;
+  // Catat koreksi di riwayat supaya kelihatan apa yang diubah
+  t.riwayat = t.riwayat || [{ jam: "-", n: t.jumlah }];
+  t.riwayat.push({ jam: new Date().toTimeString().slice(0, 5), n: n - t.jumlah, koreksi: true });
+  t.jumlah = n; save(); renderAll();
+}
+
+function hapusTitipan(id) {
+  const t = db.titipan.find(x => x.id === id); if (!t) return;
+  const lanj = t.lanjutanId && db.titipan.find(x => x.id === t.lanjutanId);
+  if (lanj) return alert(`Titipan ini punya kue simpanan yang sudah masuk ke tanggal ${fmtTgl(lanj.tanggal)}. Hapus titipan di tanggal itu dulu.`);
+  if (!confirm(`Hapus titipan ${namaPenitip(t.penitipId)} (${hargaLabel(t.setor, t.jual)}, ${t.jumlah} biji)?`)) return;
+  if (t.asalId) { const asal = db.titipan.find(x => x.id === t.asalId); if (asal) asal.lanjutanId = null; }
+  db.titipan = db.titipan.filter(x => x.id !== id); save(); renderAll();
+}
+
+// ----- Dialog isi hasil -----
+let dlgId = null;
+function bukaHasil(id) {
+  const t = db.titipan.find(x => x.id === id); if (!t) return;
+  dlgId = id;
+  $("dlg-info").innerHTML = `<b>${esc(namaPenitip(t.penitipId))}</b> · ${fmtTgl(t.tanggal)}<br>Harga ${hargaLabel(t.setor, t.jual)} · Dititip <b>${t.jumlah}</b> biji`;
+  $("dlg-sisa").value = t.selesai ? t.dibuang + t.disimpan : 0;
+  $("dlg-terjual").value = t.jumlah - Number($("dlg-sisa").value);
+  $("dlg-besok").value = t.selesai ? t.disimpan : 0;
+  $("dlg-err").textContent = ""; hitungDialog(); $("dlg").showModal();
+}
+function cekDialog() {
+  const t = db.titipan.find(x => x.id === dlgId);
+  const sisa = toInt($("dlg-sisa").value || 0);
+  if (!(sisa >= 0)) return { err: "Isi dengan angka bulat, tidak boleh minus." };
+  if (sisa > t.jumlah) return { err: `Kue tertinggal (${sisa}) tidak boleh lebih dari jumlah titip (${t.jumlah}).` };
+  const simpan = toInt($("dlg-besok").value || 0);
+  if (!(simpan >= 0)) return { err: "Isi dengan angka bulat, tidak boleh minus." };
+  if (simpan > sisa) return { err: `Yang dijual besok (${simpan}) tidak boleh lebih dari kue tertinggal (${sisa}).` };
+  const buang = sisa - simpan;   // tertinggal yang tidak dijual lagi
+  const lanj = t.lanjutanId && db.titipan.find(x => x.id === t.lanjutanId);
+  if (lanj && lanj.selesai && simpan < lanj.dibuang + lanj.disimpan)
+    return { err: `Kue simpanan ini sudah dihitung di ${fmtTgl(lanj.tanggal)} dengan sisa ${lanj.dibuang + lanj.disimpan}. Jumlah tertinggal tidak boleh kurang dari itu.` };
+  return { t, buang, simpan, terjual: t.jumlah - buang - simpan };
+}
+function hitungDialog() {
+  const r = cekDialog();
+  if (r.err) { $("dlg-calc").innerHTML = `<span class="red-t">${r.err}</span>`; return; }
+  $("dlg-calc").innerHTML = `Titip ${r.t.jumlah} − tertinggal ${r.buang + r.simpan} = terjual <b>${r.terjual} biji</b><br>Hak penitip: <b>${rp(r.terjual * r.t.setor)}</b><br>Untung Anda: <b class="green-t">${rp(r.terjual * (r.t.jual - r.t.setor))}</b>` +
+    (r.simpan > 0 ? `<br><small>Dari ${r.buang + r.simpan} yang tertinggal, ${r.simpan} biji masuk ke titipan ${fmtTgl(addDays(r.t.tanggal, 1))}${r.buang ? ` dan ${r.buang} biji tidak dijual lagi` : ""}.</small>` : "");
+}
+// Terjual dan tertinggal saling mengisi otomatis
+$("dlg-sisa").addEventListener("input", () => {
+  const t = db.titipan.find(x => x.id === dlgId), n = toInt($("dlg-sisa").value || 0);
+  if (t && n >= 0) $("dlg-terjual").value = t.jumlah - n; hitungDialog();
+});
+$("dlg-terjual").addEventListener("input", () => {
+  const t = db.titipan.find(x => x.id === dlgId), n = toInt($("dlg-terjual").value || 0);
+  if (t && n >= 0) $("dlg-sisa").value = t.jumlah - n; hitungDialog();
+}); $("dlg-besok").addEventListener("input", hitungDialog);
+$("dlg-cancel").addEventListener("click", () => $("dlg").close());
+$("dlg-ok").addEventListener("click", () => {
+  const r = cekDialog();
+  if (r.err) { $("dlg-err").textContent = r.err; return; }
+  const t = r.t;
+  t.selesai = true; t.dibuang = r.buang; t.disimpan = r.simpan;
+  // Atur kue simpanan untuk besok
+  let lanj = t.lanjutanId && db.titipan.find(x => x.id === t.lanjutanId);
+  if (r.simpan > 0) {
+    if (lanj) lanj.jumlah = r.simpan;
+    else {
+      lanj = { id: newId(), tanggal: addDays(t.tanggal, 1), penitipId: t.penitipId, setor: t.setor, jual: t.jual,
+               jumlah: r.simpan, selesai: false, dibuang: 0, disimpan: 0, asalId: t.id, lanjutanId: null };
+      db.titipan.push(lanj); t.lanjutanId = lanj.id;
+    }
+  } else if (lanj) {
+    if (lanj.lanjutanId) { $("dlg-err").textContent = "Kue ini sudah dibawa lagi ke hari berikutnya. Ubah dulu di tanggal itu."; t.dibuang = 0; t.disimpan = lanj.jumlah; return; }
+    db.titipan = db.titipan.filter(x => x.id !== lanj.id); t.lanjutanId = null;
+  }
+  save(); $("dlg").close(); renderAll();
+});
+
+// Navigasi tanggal
+$("d-prev").addEventListener("click", () => { $("d-tanggal").value = addDays($("d-tanggal").value || todayStr(), -1); renderTitipan(); });
+$("d-next").addEventListener("click", () => { $("d-tanggal").value = addDays($("d-tanggal").value || todayStr(), 1); renderTitipan(); });
+$("d-today").addEventListener("click", () => { $("d-tanggal").value = todayStr(); renderTitipan(); });
+$("d-tanggal").addEventListener("change", renderTitipan);
+$("d-penitip").addEventListener("change", renderTitipan);
+
+// ================= PEMBAYARAN =================
+function infoBayar() {
+  const pid = $("b-penitip").value;
+  $("b-info").innerHTML = pid ? `Sisa utang ke ${esc(namaPenitip(pid))}: <b>${rp(utangPenitip(pid).sisa)}</b>` : "";
+}
+$("b-penitip").addEventListener("change", infoBayar);
+$("b-lunas").addEventListener("click", () => {
+  const pid = $("b-penitip").value; if (!pid) return;
+  const s = utangPenitip(pid).sisa;
+  if (s <= 0) return alert("Tidak ada utang ke penitip ini.");
+  $("b-jumlah").value = s;
+});
+$("b-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const pid = $("b-penitip").value, tanggal = $("b-tanggal").value, jumlah = toInt($("b-jumlah").value);
+  if (!pid) return alert("Pilih penitip dulu.");
+  if (!tanggal) return alert("Tanggal wajib diisi.");
+  if (!(jumlah > 0)) return alert("Jumlah harus angka bulat lebih dari 0.");
+  const sisa = utangPenitip(pid).sisa;
+  if (jumlah > sisa && !confirm(`Jumlah ini lebih besar dari sisa utang (${rp(sisa)}). Tetap simpan?`)) return;
+  db.bayar.push({ id: newId(), tanggal, penitipId: pid, jumlah, catatan: $("b-catatan").value.trim() });
+  save(); $("b-jumlah").value = ""; $("b-catatan").value = ""; renderAll();
+});
+function renderBayar() {
+  const pid = $("bf-penitip").value;
+  const list = db.bayar.filter(b => !pid || b.penitipId === pid).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  $("tb-bayar").innerHTML = list.length ? list.map(b =>
+    `<tr><td>${fmtTgl(b.tanggal)}</td><td>${esc(namaPenitip(b.penitipId))}</td><td class="num">${rp(b.jumlah)}</td>
+     <td>${esc(b.catatan)}</td><td><button class="small red" onclick="hapusBayar('${b.id}')">Hapus</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">Belum ada pembayaran.</td></tr>`;
+  infoBayar();
+}
+function hapusBayar(id) {
+  const b = db.bayar.find(x => x.id === id);
+  if (!b || !confirm(`Hapus pembayaran ${rp(b.jumlah)} ke ${namaPenitip(b.penitipId)}?`)) return;
+  db.bayar = db.bayar.filter(x => x.id !== id); save(); renderAll();
+}
+$("bf-penitip").addEventListener("change", renderBayar);
+
+// ================= BERANDA =================
+function renderUtang() {
+  const list = [...db.penitip].sort((a, b) => a.nama.localeCompare(b.nama))
+    .map(p => ({ p, u: utangPenitip(p.id) }))
+    .filter(x => !x.p.arsip || x.u.sisa !== 0);
+  let T = { terjual: 0, hak: 0, dibayar: 0, sisa: 0 };
+  const rows = list.map(({ p, u }) => {
+    T.terjual += u.terjual; T.hak += u.hak; T.dibayar += u.dibayar; T.sisa += u.sisa;
+    const cls = u.sisa > 0 ? "red-t" : "green-t";
+    const btn = u.sisa > 0 ? `<button class="small green" onclick="bayarCepat('${p.id}')">Bayar</button>` : "";
+    return `<tr><td>${esc(p.nama)}</td><td class="num">${u.terjual}</td><td class="num">${rp(u.hak)}</td>
+      <td class="num">${rp(u.dibayar)}</td><td class="num ${cls}">${u.sisa > 0 ? rp(u.sisa) : (u.sisa < 0 ? "lebih bayar " + rp(-u.sisa) : "Lunas")}</td><td>${btn}</td></tr>`;
+  });
+  if (rows.length) rows.push(`<tr class="total"><td>Total</td><td class="num">${T.terjual}</td><td class="num">${rp(T.hak)}</td>
+    <td class="num">${rp(T.dibayar)}</td><td class="num">${rp(T.sisa)}</td><td></td></tr>`);
+  $("tb-utang").innerHTML = rows.join("") || `<tr><td colspan="6" class="empty">Belum ada penitip.</td></tr>`;
+}
+function bayarCepat(pid) {
+  document.querySelector('nav button[data-tab="bayar"]').click();
+  $("b-penitip").value = pid; $("b-jumlah").value = utangPenitip(pid).sisa; infoBayar(); $("b-jumlah").focus();
+}
+
+function kelompok(list, keyFn) {
+  const m = {};
+  list.forEach(t => {
+    const k = keyFn(t), h = hitung(t);
+    m[k] = m[k] || { titip: 0, terjual: 0, buang: 0, untung: 0 };
+    if (!t.asalId) m[k].titip += t.jumlah;          // kue simpanan tidak dihitung dua kali
+    m[k].terjual += h.terjual; m[k].untung += h.untung;
+    if (h.selesai) m[k].buang += t.dibuang + t.disimpan;
+  });
+  return m;
+}
+function tambahKeluar(m, list, keyFn) {
+  list.forEach(k => {
+    const key = keyFn(k);
+    m[key] = m[key] || { titip: 0, terjual: 0, buang: 0, untung: 0 };
+    m[key].keluar = (m[key].keluar || 0) + k.jumlah;
+  });
+  return m;
+}
+function barisGrup(m, labelFn, sortFn, denganKeluar = false) {
+  const keys = Object.keys(m).sort(sortFn);
+  if (!keys.length) return `<tr><td colspan="${denganKeluar ? 7 : 5}" class="empty">Belum ada data.</td></tr>`;
+  return keys.map(k => {
+    const x = m[k], bersih = x.untung - (x.keluar || 0);
+    const extra = denganKeluar ? `<td class="num">${x.keluar ? rp(x.keluar) : "-"}</td><td class="num ${bersih < 0 ? "red-t" : "green-t"}">${rp(bersih)}</td>` : "";
+    return `<tr><td>${labelFn(k)}</td><td class="num">${x.titip}</td><td class="num">${x.terjual}</td>
+    <td class="num">${x.buang}</td><td class="num green-t">${rp(x.untung)}</td>${extra}</tr>`;
+  }).join("");
+}
+function renderUntung() {
+  const bulan = $("u-month").value;
+  const list = db.titipan.filter(t => !bulan || t.tanggal.startsWith(bulan));
+  let untung = 0, sold = 0, buang = 0;
+  list.forEach(t => { const h = hitung(t); untung += h.untung; sold += h.terjual; if (h.selesai) buang += t.dibuang + t.disimpan; });
+  const keluarList = db.pengeluaran.filter(k => !bulan || k.tanggal.startsWith(bulan));
+  const keluar = keluarList.reduce((s, k) => s + k.jumlah, 0), bersih = untung - keluar;
+  $("u-total").textContent = rp(untung); $("u-keluar").textContent = rp(keluar); $("u-bersih").textContent = rp(bersih);
+  $("u-bersih-box").classList.toggle("minus", bersih < 0);
+  $("u-sold").textContent = `${sold} / ${buang} biji`;
+  $("tb-hari").innerHTML = barisGrup(tambahKeluar(kelompok(list, t => t.tanggal), keluarList, k => k.tanggal), fmtTgl, (a, b) => b.localeCompare(a), true);
+  $("tb-untung-penitip").innerHTML = barisGrup(kelompok(list, t => t.penitipId), k => esc(namaPenitip(k)),
+    (a, b) => namaPenitip(a).localeCompare(namaPenitip(b)));
+  $("tb-bulan").innerHTML = barisGrup(tambahKeluar(kelompok(db.titipan, t => t.tanggal.slice(0, 7)), db.pengeluaran, k => k.tanggal.slice(0, 7)), fmtBulan, (a, b) => b.localeCompare(a), true);
+}
+$("u-month").addEventListener("change", renderUntung);
+
+// ================= BACKUP =================
+function unduh(nama, isi, tipe) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([isi], { type: tipe })); a.download = nama; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("btn-json").addEventListener("click", () => {
+  db.lastBackup = new Date().toISOString(); save();
+  unduh(`backup-titip-kue-${todayStr()}.json`, JSON.stringify(db, null, 2), "application/json"); renderAll();
+});
+$("btn-csv").addEventListener("click", () => {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const head = ["Tanggal", "Penitip", "Harga setor", "Harga jual", "Titip", "Terjual", "Tertinggal", "Dijual lagi besok", "Hak penitip", "Untung", "Status"];
+  const rows = [...db.titipan].sort((a, b) => a.tanggal.localeCompare(b.tanggal)).map(t => {
+    const h = hitung(t);
+    return [t.tanggal, namaPenitip(t.penitipId), t.setor, t.jual, t.jumlah, h.terjual, t.dibuang + t.disimpan, t.disimpan ? "Ya" : "Tidak", h.hak, h.untung,
+            h.selesai ? "Sudah dihitung" : "Belum dihitung"].map(q).join(";");
+  });
+  // Titik koma (;) dipakai supaya Excel versi Indonesia langsung memisah kolom
+  unduh(`titipan-${todayStr()}.csv`, "﻿" + [head.map(q).join(";"), ...rows].join("\r\n"), "text/csv");
+});
+$("btn-import").addEventListener("click", () => $("file-import").click());
+$("file-import").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.penitip) || !Array.isArray(d.titipan) || !Array.isArray(d.bayar) || !Array.isArray(d.harga)) throw 0;
+      if (!confirm("Data sekarang akan DIGANTI dengan isi backup. Lanjutkan?")) return;
+      db = Object.assign(emptyDb(), d); save(); renderAll(); alert("Data berhasil dipulihkan.");
+    } catch (err) { alert("File backup tidak valid."); }
+    finally { e.target.value = ""; }
+  };
+  r.readAsText(f);
+});
+
+// ================= RENDER =================
+// ================= PENGELUARAN =================
+function fillKategori() {
+  $("k-kategori").innerHTML = KATEGORI_KELUAR.map(k => `<option>${esc(k)}</option>`).join("");
+  const cur = $("kf-kategori").value;
+  $("kf-kategori").innerHTML = `<option value="">Semua</option>` + KATEGORI_KELUAR.map(k => `<option>${esc(k)}</option>`).join("");
+  $("kf-kategori").value = cur;
+}
+$("k-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const tanggal = $("k-tanggal").value, jumlah = toInt($("k-jumlah").value);
+  if (!tanggal) return alert("Tanggal wajib diisi.");
+  if (!(jumlah > 0)) return alert("Jumlah harus angka bulat lebih dari 0.");
+  db.pengeluaran.push({ id: newId(), tanggal, kategori: $("k-kategori").value, jumlah, catatan: $("k-catatan").value.trim() });
+  save(); $("k-jumlah").value = ""; $("k-catatan").value = ""; renderAll();
+});
+function renderKeluar() {
+  const bulan = $("kf-bulan").value, kat = $("kf-kategori").value;
+  const list = db.pengeluaran.filter(k => (!bulan || k.tanggal.startsWith(bulan)) && (!kat || k.kategori === kat))
+    .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  const total = list.reduce((s, k) => s + k.jumlah, 0);
+  $("tb-keluar").innerHTML = list.length ? list.map(k =>
+    `<tr><td>${fmtTgl(k.tanggal)}</td><td>${esc(k.kategori)}</td><td>${esc(k.catatan)}</td><td class="num">${rp(k.jumlah)}</td>
+     <td><button class="small red" onclick="hapusKeluar('${k.id}')">Hapus</button></td></tr>`).join("") +
+    `<tr class="total"><td colspan="3">Total</td><td class="num">${rp(total)}</td><td></td></tr>`
+    : `<tr><td colspan="5" class="empty">Belum ada pengeluaran.</td></tr>`;
+  const perKat = {};
+  db.pengeluaran.filter(k => !bulan || k.tanggal.startsWith(bulan)).forEach(k => perKat[k.kategori] = (perKat[k.kategori] || 0) + k.jumlah);
+  const ks = Object.keys(perKat).sort((a, b) => perKat[b] - perKat[a]);
+  $("tb-keluar-kat").innerHTML = ks.length ? ks.map(k => `<tr><td>${esc(k)}</td><td class="num">${rp(perKat[k])}</td></tr>`).join("")
+    : `<tr><td colspan="2" class="empty">-</td></tr>`;
+}
+function hapusKeluar(id) {
+  const k = db.pengeluaran.find(x => x.id === id);
+  if (!k || !confirm(`Hapus pengeluaran ${k.kategori} ${rp(k.jumlah)}?`)) return;
+  db.pengeluaran = db.pengeluaran.filter(x => x.id !== id); save(); renderAll();
+}
+$("kf-bulan").addEventListener("change", renderKeluar);
+$("kf-kategori").addEventListener("change", renderKeluar);
+
+// Cek apakah uang di tangan cukup untuk membayar semua penitip
+function renderKas() {
+  let penjualan = 0;
+  db.titipan.forEach(t => { const h = hitung(t); penjualan += h.terjual * t.jual; });
+  const dibayar = db.bayar.reduce((s, b) => s + b.jumlah, 0);
+  const keluar = db.pengeluaran.reduce((s, k) => s + k.jumlah, 0);
+  const kas = penjualan - dibayar - keluar;
+  const utang = db.penitip.reduce((s, p) => s + Math.max(0, utangPenitip(p.id).sisa), 0);
+  const rinci = `Uang jualan yang seharusnya ada di tangan: <b>${rp(kas)}</b> (hasil jualan ${rp(penjualan)} − sudah dibayar ke penitip ${rp(dibayar)} − pengeluaran ${rp(keluar)}).<br>Total utang ke penitip: <b>${rp(utang)}</b>.`;
+  $("kas-info").innerHTML = (penjualan === 0 && keluar === 0) ? "" : kas >= utang
+    ? `<div class="ok">${rinci}<br>Uang cukup untuk membayar semua penitip.</div>`
+    : `<div class="warn">${rinci}<br><b>Kurang ${rp(utang - kas)}</b> untuk membayar semua penitip, karena uangnya sudah terpakai.</div>`;
+}
+
+// ================= RINGKASAN HARI INI (kartu oranye di Beranda) =================
+function bersihTanggal(tgl) {
+  let kotor = 0, terjual = 0, titip = 0;
+  db.titipan.filter(t => t.tanggal === tgl).forEach(t => {
+    const h = hitung(t); kotor += h.untung; terjual += h.terjual; if (!t.asalId) titip += t.jumlah;
+  });
+  const keluar = db.pengeluaran.filter(k => k.tanggal === tgl).reduce((s, k) => s + k.jumlah, 0);
+  return { kotor, keluar, bersih: kotor - keluar, terjual, titip };
+}
+function renderHero() {
+  const hari = todayStr(), x = bersihTanggal(hari);
+  $("h-untung").textContent = rp(x.bersih); $("h-kotor").textContent = rp(x.kotor);
+  $("h-keluar").textContent = rp(x.keluar); $("h-terjual").textContent = x.terjual + " biji";
+  $("s-titip").textContent = x.titip + " biji";
+  // grafik 7 hari
+  const data = [];
+  for (let i = 6; i >= 0; i--) { const tgl = addDays(hari, -i); data.push({ tgl, v: bersihTanggal(tgl).bersih }); }
+  const max = Math.max(1, ...data.map(d => Math.abs(d.v)));
+  $("h-bars").innerHTML = data.map(d => {
+    const tinggi = Math.max(4, Math.round(Math.abs(d.v) / max * 80));
+    const hariSingkat = HARI[new Date(d.tgl + "T00:00:00Z").getUTCDay()].slice(0, 3);
+    return `<div class="col ${d.tgl === hari ? "today" : ""}" title="${fmtTgl(d.tgl)}: ${rp(d.v)}">
+      <div class="bar ${d.v < 0 ? "neg" : ""}" style="height:${tinggi}px"></div><span>${hariSingkat}</span></div>`;
+  }).join("");
+  // kartu kecil
+  let penjualan = 0; db.titipan.forEach(t => { const h = hitung(t); penjualan += h.terjual * t.jual; });
+  const kas = penjualan - db.bayar.reduce((s, b) => s + b.jumlah, 0) - db.pengeluaran.reduce((s, k) => s + k.jumlah, 0);
+  const utang = db.penitip.reduce((s, p) => s + Math.max(0, utangPenitip(p.id).sisa), 0);
+  $("s-utang").textContent = rp(utang); $("s-kas").textContent = rp(kas);
+  $("s-kas").className = kas < utang ? "red-t" : "";
+}
+
+function renderAll() {
+  fillPenitipSelect($("t-penitip")); fillPenitipSelect($("b-penitip"));
+  fillPenitipSelect($("d-penitip"), { withAll: true, includeArsip: true });
+  fillPenitipSelect($("bf-penitip"), { withAll: true, includeArsip: true });
+  renderHargaInputs(); renderPenitip(); renderHarga(); renderTitipan(); renderBayar(); renderUtang(); renderUntung();
+  fillKategori(); renderKeluar(); renderKas(); renderHero(); tampilStatusSinkron();
+  $("last-backup").textContent = db.lastBackup ? "Backup terakhir: " + fmtTgl(tglLokal(db.lastBackup)) + "." : "Belum pernah backup.";
+}
+
+// Nilai awal
+// ================= TEMA GELAP / TERANG =================
+const KEY_TEMA = "titip_jual_kue_tema";
+function terapkanTema(tema) {
+  const gelap = tema === "gelap";
+  document.body.classList.toggle("dark", gelap);
+  $("btn-tema").textContent = gelap ? "☀️ Mode terang" : "🌙 Mode gelap";
+}
+$("btn-tema").addEventListener("click", () => {
+  const baru = document.body.classList.contains("dark") ? "terang" : "gelap";
+  try { localStorage.setItem(KEY_TEMA, baru); } catch (e) {}
+  terapkanTema(baru);
+});
+// Pilihan terakhir diingat. Kalau belum pernah memilih, ikuti pengaturan HP/komputer.
+let temaAwal = null;
+try { temaAwal = localStorage.getItem(KEY_TEMA); } catch (e) {}
+terapkanTema(temaAwal || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "gelap" : "terang"));
+
+// ================= TANGGAL OTOMATIS =================
+// Semua kolom tanggal terisi tanggal hari ini. Kalau aplikasi dibiarkan terbuka sampai lewat tengah malam,
+// tanggalnya ikut berganti sendiri ke hari yang baru.
+const KOLOM_TANGGAL = ["t-tanggal", "b-tanggal", "k-tanggal", "d-tanggal"];
+let hariAktif = todayStr();
+function isiTanggalHariIni() {
+  KOLOM_TANGGAL.forEach(id => $(id).value = hariAktif);
+  $("hari-ini").textContent = "Hari ini: " + fmtTgl(hariAktif);
+}
+function cekGantiHari() {
+  const sekarang = todayStr();
+  if (sekarang !== hariAktif) { hariAktif = sekarang; isiTanggalHariIni(); renderAll(); }
+}
+setInterval(cekGantiHari, 60 * 1000);                       // cek tiap menit
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cekGantiHari(); });
+
+// ================= SINKRON GOOGLE SHEETS (bisa offline) =================
+// Cara kerja singkat:
+// - Setiap kali data disimpan, catatan yang berubah ditandai "menunggu dikirim".
+// - Kalau ada internet, catatan itu dikirim ke Google Sheets dan catatan baru
+//   dari perangkat lain diambil. Kalau tidak ada internet, ditunggu sampai online.
+// - Kalau catatan yang sama diubah di dua perangkat, yang terakhir disimpan yang dipakai.
+const KEY_SYNC = "toko_mekar_sinkron";
+const TABEL_SYNC = ["penitip", "harga", "titipan", "bayar", "pengeluaran"];
+const KOLOM_ANGKA = ["setor", "jual", "jumlah", "dibuang", "disimpan", "_u", "_server"];
+let sync = muatSync();
+let sedangSinkron = false, timerSinkron = null;
+
+function syncKosong() { return { url: "", kode: "", cursor: 0, dirty: {}, hapus: [], snap: null, lastOk: null, lastErr: "" }; }
+function muatSync() {
+  try { const s = JSON.parse(localStorage.getItem(KEY_SYNC)); if (s) return Object.assign(syncKosong(), s); } catch (e) {}
+  return syncKosong();
+}
+function simpanSync() { try { localStorage.setItem(KEY_SYNC, JSON.stringify(sync)); } catch (e) {} }
+function isiRec(r) { const salin = Object.assign({}, r); delete salin._u; return JSON.stringify(salin); }
+function pecahKunci(k) { const i = k.indexOf(":"); return [k.slice(0, i), k.slice(i + 1)]; }
+
+// Bandingkan data sekarang dengan catatan terakhir, beri cap waktu pada yang berubah
+function catatPerubahan() {
+  const now = Date.now();
+  if (!sync.snap) {
+    sync.snap = {};
+    TABEL_SYNC.forEach(t => db[t].forEach(r => { r._u = r._u || now; sync.snap[t + ":" + r.id] = isiRec(r); sync.dirty[t + ":" + r.id] = 1; }));
+    return;
+  }
+  const ada = {};
+  TABEL_SYNC.forEach(t => db[t].forEach(r => {
+    const k = t + ":" + r.id, s = isiRec(r);
+    ada[k] = 1;
+    if (sync.snap[k] !== s) { r._u = now; sync.snap[k] = s; sync.dirty[k] = 1; }
+  }));
+  Object.keys(sync.snap).forEach(k => {
+    if (ada[k]) return;
+    const [t, id] = pecahKunci(k);
+    delete sync.snap[k]; delete sync.dirty[k];
+    sync.hapus.push({ tabel: t, id, at: now });
+  });
+}
+
+// Data dari Google Sheets tersimpan sebagai teks: kembalikan ke angka / benar-salah / daftar
+function pulihkanTipe(raw) {
+  const o = {};
+  Object.keys(raw).forEach(k => {
+    let v = raw[k];
+    if (v === "" || v === null || v === undefined) return;
+    if (KOLOM_ANGKA.includes(k)) v = Number(v);
+    else if (v === "true" || v === true || v === "TRUE") v = true;
+    else if (v === "false" || v === false || v === "FALSE") v = false;
+    else if (typeof v === "string" && (v[0] === "[" || v[0] === "{")) { try { v = JSON.parse(v); } catch (e) {} }
+    else v = String(v);
+    o[k] = v;
+  });
+  return o;
+}
+
+// Masukkan catatan dari Google Sheets ke data di perangkat ini
+function gabungkan(data) {
+  let ada = false;
+  TABEL_SYNC.forEach(t => ((data && data[t]) || []).forEach(raw => {
+    const r = pulihkanTipe(raw), k = t + ":" + r.id;
+    const i = db[t].findIndex(x => x.id === r.id), lokal = i >= 0 ? db[t][i] : null;
+    if (lokal && (lokal._u || 0) >= (r._u || 0)) return;                       // versi di sini lebih baru
+    if (!lokal && sync.hapus.some(h => h.tabel === t && h.id === r.id && h.at >= (r._u || 0))) return; // sudah dihapus di sini
+    if (r._hapus) {
+      if (i >= 0) { db[t].splice(i, 1); ada = true; }
+      delete sync.snap[k]; delete sync.dirty[k];
+      return;
+    }
+    delete r._hapus; delete r._server;
+    if (i >= 0) db[t][i] = r; else db[t].push(r);
+    sync.snap[k] = isiRec(r); delete sync.dirty[k];
+    ada = true;
+  }));
+  return ada;
+}
+
+function jumlahMenunggu() { return Object.keys(sync.dirty).length + sync.hapus.length; }
+function jadwalSinkron(ms = 1500) {
+  if (!sync.url || !sync.kode) { tampilStatusSinkron(); return; }
+  clearTimeout(timerSinkron);
+  timerSinkron = setTimeout(jalankanSinkron, ms);
+  tampilStatusSinkron();
+}
+
+async function jalankanSinkron() {
+  if (!sync.url || !sync.kode || sedangSinkron) return;
+  if (!navigator.onLine) { tampilStatusSinkron(); return; }
+  sedangSinkron = true; tampilStatusSinkron();
+  const kunci = Object.keys(sync.dirty), ubah = {}, capKirim = {};
+  kunci.forEach(k => {
+    const [t, id] = pecahKunci(k), r = db[t] && db[t].find(x => x.id === id);
+    if (r) { (ubah[t] = ubah[t] || []).push(r); capKirim[k] = r._u; } else delete sync.dirty[k];
+  });
+  const jumlahHapus = sync.hapus.length;
+  try {
+    const res = await fetch(sync.url, {
+      method: "POST", redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },   // text/plain supaya diterima Google tanpa pemeriksaan tambahan
+      body: JSON.stringify({ kode: sync.kode, since: sync.cursor, ubah, hapus: sync.hapus.slice(0, jumlahHapus) })
+    });
+    const teks = await res.text();
+    let j;
+    try { j = JSON.parse(teks); } catch (e) { throw new Error("Jawaban Google tidak terbaca. Pastikan link Web App benar dan aksesnya 'Anyone'."); }
+    if (!j.ok) throw new Error(j.pesan || "Gagal sinkron");
+    // Yang sudah terkirim tidak perlu dikirim lagi (kecuali diubah lagi selama proses)
+    kunci.forEach(k => {
+      const [t, id] = pecahKunci(k), r = db[t] && db[t].find(x => x.id === id);
+      if (!r || r._u === capKirim[k]) delete sync.dirty[k];
+    });
+    sync.hapus = sync.hapus.slice(jumlahHapus);
+    const berubah = gabungkan(j.data);
+    sync.cursor = Math.max(sync.cursor, Number(j.cursor) || 0);
+    sync.lastOk = new Date().toISOString(); sync.lastErr = "";
+    simpanLokal(); simpanSync();
+    if (berubah) renderAll();
+  } catch (err) {
+    sync.lastErr = navigator.onLine ? String((err && err.message) || err) : "";
+    simpanSync();
+  } finally {
+    sedangSinkron = false; tampilStatusSinkron();
+    if (jumlahMenunggu() && !sync.lastErr) jadwalSinkron(500);   // ada perubahan baru selama proses
+  }
+}
+
+function tampilStatusSinkron() {
+  const el = $("sync-status"); if (!el) return;
+  const n = jumlahMenunggu();
+  let teks, kelas = "";
+  if (!sync.url || !sync.kode) { teks = "⚪ Belum sinkron"; }
+  else if (sedangSinkron) { teks = "🔄 Menyinkron…"; }
+  else if (!navigator.onLine) { teks = n ? `📴 Offline · ${n} menunggu` : "📴 Offline"; kelas = "warn-s"; }
+  else if (sync.lastErr) { teks = "⚠️ Gagal sinkron"; kelas = "err-s"; }
+  else if (n) { teks = `⏳ ${n} menunggu`; }
+  else { teks = "✓ Tersinkron" + (sync.lastOk ? " " + new Date(sync.lastOk).toTimeString().slice(0, 5) : ""); kelas = "ok-s"; }
+  el.textContent = teks; el.className = "sync-pill " + kelas;
+  el.title = sync.lastErr || "Klik untuk pengaturan sinkron";
+  const info = $("sy-info");
+  if (info) {
+    info.innerHTML = !sync.url ? "Belum tersambung. Data hanya tersimpan di perangkat ini."
+      : `Status: <b>${esc(teks)}</b>` + (sync.lastOk ? `<br>Terakhir berhasil: ${fmtTgl(tglLokal(sync.lastOk))} ${new Date(sync.lastOk).toTimeString().slice(0, 5)}` : "")
+        + (sync.lastErr ? `<br><span class="red-t">Pesan: ${esc(sync.lastErr)}</span>` : "");
+  }
+}
+
+// Tombol "Simpan & Sinkron"
+$("sy-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const url = $("sy-url").value.trim(), kode = $("sy-kode").value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return alert("Link harus diawali https://script.google.com/ (link Web App dari Apps Script).");
+  if (kode.length < 8) return alert("Kode rahasia minimal 8 karakter, dan harus sama dengan yang ada di Apps Script.");
+  const kosong = !db.penitip.length && !db.titipan.length && !db.bayar.length && !db.pengeluaran.length;
+  sync.url = url; sync.kode = kode; sync.cursor = 0; sync.lastErr = "";
+  if (kosong) {
+    // Perangkat baru: kosongkan dulu (termasuk contoh harga) lalu ambil semua data dari Google Sheets
+    db = emptyDb(); sync.snap = {}; sync.dirty = {}; sync.hapus = [];
+  } else {
+    // Perangkat yang sudah ada datanya: kirim semuanya ke Google Sheets
+    if (!sync.snap) catatPerubahan();
+    TABEL_SYNC.forEach(t => db[t].forEach(r => { r._u = r._u || Date.now(); sync.dirty[t + ":" + r.id] = 1; }));
+  }
+  simpanLokal(); simpanSync(); renderAll();
+  jalankanSinkron();
+});
+$("sy-putus").addEventListener("click", () => {
+  if (!confirm("Putuskan sinkron di perangkat ini? Data di perangkat ini dan di Google Sheets tidak dihapus.")) return;
+  sync.url = ""; sync.kode = ""; sync.cursor = 0; sync.lastErr = ""; simpanSync(); isiFormSinkron(); tampilStatusSinkron();
+});
+$("sy-sekarang").addEventListener("click", () => { sync.lastErr = ""; jalankanSinkron(); });
+$("sync-status").addEventListener("click", () => {
+  document.querySelector('nav button[data-tab="master"]').click();
+  $("kartu-sinkron").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+function isiFormSinkron() { $("sy-url").value = sync.url; $("sy-kode").value = sync.kode; }
+
+// Kapan sinkron dijalankan otomatis
+window.addEventListener("online", () => { sync.lastErr = ""; jadwalSinkron(300); });
+window.addEventListener("offline", tampilStatusSinkron);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) jadwalSinkron(300); });
+setInterval(() => { if (sync.url && !sedangSinkron) jalankanSinkron(); }, 30 * 1000);   // tiap 30 detik ambil data terbaru
+
+// Supaya aplikasi bisa dibuka tanpa internet saat dipasang di internet (https)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// ================= MULAI =================
+if (!sync.snap) { catatPerubahan(); simpanLokal(); simpanSync(); }
+isiFormSinkron();
+isiTanggalHariIni();
+renderAll();
+jadwalSinkron(500);
+</script>
+</body>
+</html>
